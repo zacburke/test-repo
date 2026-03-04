@@ -1,0 +1,41 @@
+temp = 0
+mois = 0
+hum = 0
+datalogger.set_column_titles("Temp", "hum", "mois", "fire-risk")
+firerisk = 10
+
+def on_every_interval():
+    global hum, mois, temp, firerisk
+    hum = dht11_dht22.read_data(dataType.HUMIDITY)
+    mois = 40
+    temp = dht11_dht22.read_data(dataType.TEMPERATURE)
+    firerisk = firerisk + 5
+loops.every_interval(4000, on_every_interval)
+
+def on_forever():
+    dht11_dht22.query_data(DHTtype.DHT11, DigitalPin.P1, False, False, True)
+basic.forever(on_forever)
+
+def on_every_interval2():
+    if firerisk >= 50:
+        music._play_default_background(music.built_in_playable_melody(Melodies.FUNERAL),
+            music.PlaybackMode.IN_BACKGROUND)
+loops.every_interval(200, on_every_interval2)
+
+def on_every_interval3():
+    pass
+loops.every_interval(5000, on_every_interval3)
+
+def on_every_interval4():
+    serial.write_line("-----------")
+    serial.write_line("Humidity is " + ("" + str(hum)))
+    serial.write_line("Temp is " + ("" + str(temp)))
+    serial.write_line("Moisture is " + ("" + str(mois)))
+    serial.write_line("Fire Risk is " + ("" + str(firerisk)))
+    serial.write_line("Device Temp" + ("" + str(input.temperature())))
+    datalogger.log(datalogger.create_cv("Temp", temp),
+        datalogger.create_cv("hum", hum),
+        datalogger.create_cv("mois", mois),
+        datalogger.create_cv("fire-risk", firerisk))
+    serial.write_line("----------Logged To File----")
+loops.every_interval(5500, on_every_interval4)
